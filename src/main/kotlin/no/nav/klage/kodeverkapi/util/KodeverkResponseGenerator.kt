@@ -28,6 +28,7 @@ import no.nav.klage.kodeverk.ytelse.Ytelse
 import no.nav.klage.kodeverk.ytelse.ytelseToDisplayName
 import no.nav.klage.kodeverk.ytelse.ytelseToKlageenheter
 import no.nav.klage.kodeverk.ytelse.ytelseToVedtaksenheter
+import no.nav.klage.kodeverkapi.DateCheckUtil
 import no.nav.klage.kodeverkapi.api.view.KabalytelseKode
 import no.nav.klage.kodeverkapi.api.view.KlageenhetKode
 import no.nav.klage.kodeverkapi.api.view.KodeverkDto
@@ -68,7 +69,7 @@ val kodeverkWithDeprecatedDtoComparator =
         hjemmelComparator.compare(firstNavn, secondNavn)
     }
 
-fun getKodeverkResponse(): KodeverkResponse =
+fun getKodeverkResponse(dateCheckUtil: DateCheckUtil): KodeverkResponse =
     KodeverkResponse(
         ytelser = getYtelseMapV1(),
         tema = getTemaList(),
@@ -78,8 +79,8 @@ fun getKodeverkResponse(): KodeverkResponse =
         vedtaksenheter = getVedtaksenhetList(),
         klageenheter = getKlageenhetToYtelserList(),
         styringsenheter = getStyringsenhetList(),
-        sakstyper = getTypeList(),
-        sakstyperToUtfall = getTypeToUtfallMap(),
+        sakstyper = getTypeList(dateCheckUtil),
+        sakstyperToUtfall = getTypeToUtfallMap(dateCheckUtil = dateCheckUtil),
         sources = getSourceList(),
         brevmottakertyper = getBrevmottakertypeList(),
     )
@@ -102,7 +103,10 @@ fun getEnhetList() = Enhet.entries.toEnhetKodeverkSimpleDto()
 
 fun getStyringsenhetList() = styringsenheter.toList().toEnhetKodeverkSimpleDto()
 
-fun getTypeList() = Type.entries.toKodeverkSimpleDto()
+fun getTypeList(dateCheckUtil: DateCheckUtil) =
+    Type.entries.map {
+        KodeverkSimpleDto(id = it.id, navn = it.apiNavn(dateCheckUtil.useNewTypeNames()))
+    }
 
 fun getSimpleYtelseList() = Ytelse.entries.toKodeverkSimpleDto()
 
@@ -296,7 +300,7 @@ fun getHjemlerMap(): Map<String, String> =
             it.id to "${it.lovKilde.beskrivelse} - ${it.spesifikasjon}"
         }.toMap()
 
-fun getTypeToUtfallMap(): List<TypeToUtfallKode> =
+fun getTypeToUtfallMap(dateCheckUtil: DateCheckUtil): List<TypeToUtfallKode> =
     Type.entries.map { type ->
         // Make sure "Retur" is at end of list
         val utfallList = typeToUtfall[type]?.minus(Utfall.RETUR)?.toMutableList()
@@ -306,7 +310,7 @@ fun getTypeToUtfallMap(): List<TypeToUtfallKode> =
 
         TypeToUtfallKode(
             id = type.id,
-            navn = type.navn,
+            navn = type.apiNavn(useNewTypeNames = dateCheckUtil.useNewTypeNames()),
             utfall = utfallList?.map { it.toKodeverkSimpleDto() } ?: emptyList(),
         )
     }
@@ -320,7 +324,7 @@ fun getUtfallForSakstype(saksTypeId: String): List<KodeverkSimpleDto> {
     return utfallList?.map { it.toKodeverkSimpleDto() } ?: emptyList()
 }
 
-fun getTypeToSattPaaVentReasonMap(): List<TypeToSattPaaVentReasons> =
+fun getTypeToSattPaaVentReasonMap(dateCheckUtil: DateCheckUtil): List<TypeToSattPaaVentReasons> =
     Type.entries.map { type ->
         // Make sure "Annet" is at end of list
         val sattPaaVentReasonList = typeToSattPaaVentReason[type]?.minus(SattPaaVentReason.ANNET)?.toMutableList()
@@ -330,7 +334,7 @@ fun getTypeToSattPaaVentReasonMap(): List<TypeToSattPaaVentReasons> =
 
         TypeToSattPaaVentReasons(
             id = type.id,
-            navn = type.navn,
+            navn = type.apiNavn(useNewTypeNames = dateCheckUtil.useNewTypeNames()),
             sattPaaVentReasons = sattPaaVentReasonList?.map { it.toKodeverkDto() } ?: emptyList(),
         )
     }
@@ -431,6 +435,20 @@ fun getInnsendingsytelseDisplaynameList(language: LanguageEnum): List<KodeverkSi
                 },
         )
     }
+
+private val typeNavnOverrides =
+    mapOf(
+        Type.ANKE_FOER_2027 to "Anke før 2027",
+        Type.ANKE_I_TRYGDERETTEN_FOER_2027 to "Anke i Trygderetten før 2027",
+        Type.BEGJAERING_OM_GJENOPPTAK_FOER_2027 to "Begjæring om gjenopptak før 2027",
+        Type.BEGJAERING_OM_GJENOPPTAK_I_TRYGDERETTEN_FOER_2027 to "Begjæring om gjenopptak i Trygderetten før 2027",
+        Type.ANKE_ETTER_2027 to "Anke",
+        Type.ANKE_I_TRYGDERETTEN_ETTER_2027 to "Anke i Trygderetten",
+        Type.BEGJAERING_OM_GJENOPPTAK_ETTER_2027 to "Begjæring om gjenopptak",
+        Type.BEGJAERING_OM_GJENOPPTAK_I_TRYGDERETTEN_ETTER_2027 to "Begjæring om gjenopptak i Trygderetten",
+    )
+
+private fun Type.apiNavn(useNewTypeNames: Boolean): String = if (useNewTypeNames) typeNavnOverrides[this] ?: navn else navn
 
 private fun Kode.toKodeverkDto() = KodeverkDto(id = id, navn = navn, beskrivelse = beskrivelse)
 
