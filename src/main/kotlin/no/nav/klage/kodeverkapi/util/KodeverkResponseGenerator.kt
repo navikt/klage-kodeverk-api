@@ -79,7 +79,7 @@ fun getKodeverkResponse(dateCheckUtil: DateCheckUtil): KodeverkResponse =
         vedtaksenheter = getVedtaksenhetList(),
         klageenheter = getKlageenhetToYtelserList(),
         styringsenheter = getStyringsenhetList(),
-        sakstyper = getTypeList(dateCheckUtil),
+        sakstyper = getTypeList(dateCheckUtil = dateCheckUtil),
         sakstyperToUtfall = getTypeToUtfallMap(dateCheckUtil = dateCheckUtil),
         sources = getSourceList(),
         brevmottakertyper = getBrevmottakertypeList(),
@@ -103,8 +103,23 @@ fun getEnhetList() = Enhet.entries.toEnhetKodeverkSimpleDto()
 
 fun getStyringsenhetList() = styringsenheter.toList().toEnhetKodeverkSimpleDto()
 
+private val sorterteSakstyper =
+    listOf(
+        Type.KLAGE,
+        Type.OMGJOERINGSKRAV,
+        Type.ANKE_ETTER_2027,
+        Type.ANKE_FOER_2027,
+        Type.BEGJAERING_OM_GJENOPPTAK_ETTER_2027,
+        Type.BEGJAERING_OM_GJENOPPTAK_FOER_2027,
+        Type.BEHANDLING_ETTER_TRYGDERETTEN_OPPHEVET,
+        Type.ANKE_I_TRYGDERETTEN_ETTER_2027,
+        Type.ANKE_I_TRYGDERETTEN_FOER_2027,
+        Type.BEGJAERING_OM_GJENOPPTAK_I_TRYGDERETTEN_ETTER_2027,
+        Type.BEGJAERING_OM_GJENOPPTAK_I_TRYGDERETTEN_FOER_2027,
+    )
+
 fun getTypeList(dateCheckUtil: DateCheckUtil) =
-    Type.entries.map {
+    sorterteSakstyper.map {
         KodeverkSimpleDto(id = it.id, navn = it.apiNavn(dateCheckUtil.useNewTypeNames()))
     }
 
@@ -301,7 +316,7 @@ fun getHjemlerMap(): Map<String, String> =
         }.toMap()
 
 fun getTypeToUtfallMap(dateCheckUtil: DateCheckUtil): List<TypeToUtfallKode> =
-    Type.entries.map { type ->
+    sorterteSakstyper.map { type ->
         // Make sure "Retur" is at end of list
         val utfallList = typeToUtfall[type]?.minus(Utfall.RETUR)?.toMutableList()
         if (typeToUtfall[type]?.contains(Utfall.RETUR) == true) {
@@ -325,7 +340,7 @@ fun getUtfallForSakstype(saksTypeId: String): List<KodeverkSimpleDto> {
 }
 
 fun getTypeToSattPaaVentReasonMap(dateCheckUtil: DateCheckUtil): List<TypeToSattPaaVentReasons> =
-    Type.entries.map { type ->
+    sorterteSakstyper.map { type ->
         // Make sure "Annet" is at end of list
         val sattPaaVentReasonList = typeToSattPaaVentReason[type]?.minus(SattPaaVentReason.ANNET)?.toMutableList()
         if (typeToSattPaaVentReason[type]?.contains(SattPaaVentReason.ANNET) == true) {
