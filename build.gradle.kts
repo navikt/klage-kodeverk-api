@@ -7,6 +7,7 @@ val ktlintVersion = "1.8.0"
 val springDocVersion = "3.1.1"
 val kodeverkVersion = "4.0.4"
 val logstashVersion = "9.0"
+val mockkVersion = "1.14.11"
 
 plugins {
     val kotlinVersion = "2.4.20"
@@ -104,6 +105,7 @@ dependencies {
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:$springDocVersion")
     implementation("no.nav.klage:klage-kodeverk:$kodeverkVersion")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("io.mockk:mockk:$mockkVersion")
 }
 
 tasks.withType<KotlinCompile> {

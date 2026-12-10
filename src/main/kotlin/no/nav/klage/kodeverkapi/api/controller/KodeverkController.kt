@@ -1,5 +1,6 @@
 package no.nav.klage.kodeverkapi.api.controller
 
+import no.nav.klage.kodeverkapi.DateCheckUtil
 import no.nav.klage.kodeverkapi.api.view.KabalytelseKode
 import no.nav.klage.kodeverkapi.api.view.KlageenhetKode
 import no.nav.klage.kodeverkapi.api.view.KodeverkDto
@@ -53,10 +54,12 @@ import org.springframework.web.bind.annotation.RestController
 
 @RestController
 @RequestMapping("/kodeverk")
-class KodeverkController {
+class KodeverkController(
+    private val dateCheckUtil: DateCheckUtil,
+) {
     // TODO: Sjekk om dette kan fjernes. Sikkert flere også.
     @GetMapping(produces = ["application/json"])
-    fun getKodeverk(): KodeverkResponse = getKodeverkResponse()
+    fun getKodeverk(): KodeverkResponse = getKodeverkResponse(dateCheckUtil = dateCheckUtil)
 
     @GetMapping("/ytelser/v1", produces = ["application/json"])
     fun getYtelserv1(): List<YtelseKode> = getYtelseMapV1().sortedBy { it.navn }
@@ -116,10 +119,10 @@ class KodeverkController {
     fun getStyringsenheter(): List<KodeverkSimpleDto> = getStyringsenhetList()
 
     @GetMapping("/sakstyper", produces = ["application/json"])
-    fun getSakstyper(): List<KodeverkSimpleDto> = getTypeList()
+    fun getSakstyper(): List<KodeverkSimpleDto> = getTypeList(dateCheckUtil = dateCheckUtil)
 
     @GetMapping("/sakstypertoutfall", produces = ["application/json"])
-    fun getSakstyperToUtfall(): List<TypeToUtfallKode> = getTypeToUtfallMap()
+    fun getSakstyperToUtfall(): List<TypeToUtfallKode> = getTypeToUtfallMap(dateCheckUtil = dateCheckUtil)
 
     @GetMapping("/sakstypertoutfall/{sakstypeId}", produces = ["application/json"])
     fun getSakstyperToUtfall(
@@ -157,5 +160,5 @@ class KodeverkController {
     fun getSattPaaVentReasons(): List<KodeverkDto> = getSattPaaVentReasonList()
 
     @GetMapping("/sakstyper-to-satt-paa-vent-reasons", produces = ["application/json"])
-    fun getSakstyperToSattPaaVentReasons(): List<TypeToSattPaaVentReasons> = getTypeToSattPaaVentReasonMap()
+    fun getSakstyperToSattPaaVentReasons(): List<TypeToSattPaaVentReasons> = getTypeToSattPaaVentReasonMap(dateCheckUtil = dateCheckUtil)
 }

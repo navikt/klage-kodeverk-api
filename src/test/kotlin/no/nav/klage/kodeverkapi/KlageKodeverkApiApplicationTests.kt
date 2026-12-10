@@ -1,5 +1,7 @@
 package no.nav.klage.kodeverkapi
 
+import io.mockk.every
+import io.mockk.mockk
 import no.nav.klage.kodeverk.Type
 import no.nav.klage.kodeverk.Utfall
 import no.nav.klage.kodeverkapi.api.view.TypeToUtfallKode
@@ -12,13 +14,16 @@ import org.springframework.boot.test.context.SpringBootTest
 
 @SpringBootTest
 class KlageKodeverkApiApplicationTests {
+    val dateCheckUtil = mockk<DateCheckUtil>(relaxed = true)
+
     @Test
     fun contextLoads() {
     }
 
     @Test
     fun utfallSort() {
-        val output = getTypeToUtfallMap()
+        every { dateCheckUtil.useNewTypeNames() } returns false
+        val output = getTypeToUtfallMap(dateCheckUtil = dateCheckUtil)
         val wantedResult =
             listOf(
                 TypeToUtfallKode(
