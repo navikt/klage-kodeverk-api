@@ -103,7 +103,7 @@ fun getEnhetList() = Enhet.entries.toEnhetKodeverkSimpleDto()
 
 fun getStyringsenhetList() = styringsenheter.toList().toEnhetKodeverkSimpleDto()
 
-private val sorterteSakstyper =
+private val sakstyperSorted =
     listOf(
         Type.KLAGE,
         Type.OMGJOERINGSKRAV,
@@ -119,7 +119,7 @@ private val sorterteSakstyper =
     )
 
 fun getTypeList(dateCheckUtil: DateCheckUtil) =
-    sorterteSakstyper.map {
+    sakstyperSorted.map {
         KodeverkSimpleDto(id = it.id, navn = it.apiNavn(dateCheckUtil.useNewTypeNames()))
     }
 
@@ -316,7 +316,7 @@ fun getHjemlerMap(): Map<String, String> =
         }.toMap()
 
 fun getTypeToUtfallMap(dateCheckUtil: DateCheckUtil): List<TypeToUtfallKode> =
-    sorterteSakstyper.map { type ->
+    sakstyperSorted.map { type ->
         // Make sure "Retur" is at end of list
         val utfallList = typeToUtfall[type]?.minus(Utfall.RETUR)?.toMutableList()
         if (typeToUtfall[type]?.contains(Utfall.RETUR) == true) {
@@ -340,7 +340,7 @@ fun getUtfallForSakstype(saksTypeId: String): List<KodeverkSimpleDto> {
 }
 
 fun getTypeToSattPaaVentReasonMap(dateCheckUtil: DateCheckUtil): List<TypeToSattPaaVentReasons> =
-    sorterteSakstyper.map { type ->
+    sakstyperSorted.map { type ->
         // Make sure "Annet" is at end of list
         val sattPaaVentReasonList = typeToSattPaaVentReason[type]?.minus(SattPaaVentReason.ANNET)?.toMutableList()
         if (typeToSattPaaVentReason[type]?.contains(SattPaaVentReason.ANNET) == true) {
