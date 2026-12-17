@@ -5,7 +5,7 @@ import org.jlleitschuh.gradle.ktlint.reporter.ReporterType
 
 val ktlintVersion = "1.8.0"
 val springDocVersion = "3.1.1"
-val kodeverkVersion = "4.0.5"
+val kodeverkVersion = "4.0.6"
 val logstashVersion = "9.0"
 val mockkVersion = "1.14.11"
 
