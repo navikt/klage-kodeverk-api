@@ -4,7 +4,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.jlleitschuh.gradle.ktlint.reporter.ReporterType
 
 val ktlintVersion = "1.8.0"
-val springDocVersion = "3.3.0"
+val springDocVersion = "3.3.1"
 val kodeverkVersion = "4.0.6"
 val logstashVersion = "9.0"
 val mockkVersion = "1.14.13"
